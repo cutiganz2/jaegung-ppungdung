@@ -55,10 +55,7 @@
       margin: 0 auto;
     }
 
-    header {
-      text-align: center;
-      margin-bottom: 34px;
-    }
+    header { text-align: center; margin-bottom: 34px; }
 
     .badge {
       display: inline-flex;
@@ -110,10 +107,7 @@
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .btn-main:hover {
-      transform: translateY(-3px) scale(1.03);
-      box-shadow: 0 16px 30px rgba(137, 122, 107, 0.42);
-    }
+    .btn-main:hover { transform: translateY(-3px) scale(1.03); }
 
     .btn-sub {
       border: 1.5px solid var(--taupe);
@@ -123,10 +117,7 @@
       padding: 14px 20px;
       border-radius: 999px;
       font-weight: 700;
-      transition: transform 0.2s ease;
     }
-
-    .btn-sub:hover { transform: translateY(-2px); }
 
     .grid {
       display: grid;
@@ -148,7 +139,7 @@
       gap: 10px;
       cursor: pointer;
       overflow: hidden;
-      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
       animation: cardEnter 0.45s ease both;
     }
 
@@ -171,16 +162,12 @@
       100% { transform: translateX(60%); }
     }
 
-    .ribbon-card:hover {
-      transform: translateY(-8px) rotate(-2deg) scale(1.03);
-      box-shadow: 0 22px 36px rgba(137, 122, 107, 0.28);
-    }
+    .ribbon-card:hover { transform: translateY(-8px) rotate(-2deg) scale(1.03); }
 
     .ribbon-icon {
       position: relative;
       z-index: 1;
       font-size: 3.6rem;
-      filter: drop-shadow(0 8px 12px rgba(137, 122, 107, 0.25));
       animation: wiggle 3.4s ease-in-out infinite;
     }
 
@@ -242,11 +229,7 @@
       to { opacity: 1; transform: scale(1) translateY(0); }
     }
 
-    .modal h2 {
-      font-size: 1.35rem;
-      color: var(--brown);
-      margin-bottom: 16px;
-    }
+    .modal h2 { font-size: 1.35rem; color: var(--brown); margin-bottom: 16px; }
 
     textarea, input[type="file"] {
       width: 100%;
@@ -369,7 +352,6 @@
     </main>
   </div>
 
-  <!-- 작성/수정 모달 -->
   <div class="modal-backdrop" id="editorBackdrop">
     <div class="modal">
       <h2 id="editorTitle">뿡야뿡야</h2>
@@ -386,7 +368,6 @@
     </div>
   </div>
 
-  <!-- 상세 보기 모달 -->
   <div class="modal-backdrop" id="detailBackdrop">
     <div class="modal">
       <h2>🎀 재궁뿡둥</h2>
@@ -406,6 +387,8 @@
   <div class="toast" id="toast"></div>
 
   <script>
+    const GAS_API_URL = '여기에_배포된_GAS_WEB_APP_URL/exec';
+
     const state = {
       items: [],
       editingId: null,
@@ -447,6 +430,24 @@
       setTimeout(() => toast.classList.remove('show'), 2200);
     }
 
+    async function apiGet(action) {
+      const url = `${GAS_API_URL}?action=${encodeURIComponent(action)}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || '요청 실패');
+      return data;
+    }
+
+    async function apiPost(payload) {
+      const res = await fetch(GAS_API_URL, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || '저장 실패');
+      return data;
+    }
+
     function renderGrid() {
       if (!state.items.length) {
         grid.innerHTML = '<div class="empty">아직 올라온 기록이 없어. [뿡야뿡야]를 눌러 첫 리본을 달아봐.</div>';
@@ -469,16 +470,14 @@
       });
     }
 
-    function loadEntries() {
-      google.script.run
-        .withSuccessHandler(rows => {
-          state.items = Array.isArray(rows) ? rows : [];
-          renderGrid();
-        })
-        .withFailureHandler(err => {
-          grid.innerHTML = '<div class="empty">불러오기 실패: ' + err.message + '</div>';
-        })
-        .getEntries();
+    async function loadEntries() {
+      try {
+        const data = await apiGet('list');
+        state.items = Array.isArray(data.items) ? data.items : [];
+        renderGrid();
+      } catch (err) {
+        grid.innerHTML = '<div class="empty">불러오기 실패: ' + err.message + '</div>';
+      }
     }
 
     function compressImage(file) {
@@ -574,7 +573,7 @@
     document.getElementById('cancelEditBtn').addEventListener('click', () => editorBackdrop.classList.remove('open'));
     document.getElementById('closeDetailBtn').addEventListener('click', () => detailBackdrop.classList.remove('open'));
 
-    document.getElementById('saveBtn').addEventListener('click', () => {
+    document.getElementById('saveBtn').addEventListener('click', async () => {
       const content = contentInput.value.trim();
       const hasAnyPhoto = Boolean(state.photoData || (state.photoUrl && !state.removePhoto));
       if (!content && !hasAnyPhoto) {
@@ -582,25 +581,19 @@
         return;
       }
 
-      const payload = {
-        id: state.editingId,
-        content,
-        photoData: state.photoData,
-        removePhoto: state.removePhoto
-      };
-
-      const runner = google.script.run
-        .withSuccessHandler(() => {
-          editorBackdrop.classList.remove('open');
-          showToast(state.editingId ? '수정 완료!' : '리본이 달렸어!');
-          loadEntries();
-        })
-        .withFailureHandler(err => showToast('저장 실패: ' + err.message));
-
-      if (state.editingId) {
-        runner.updateEntry(payload);
-      } else {
-        runner.createEntry(payload);
+      try {
+        await apiPost({
+          action: state.editingId ? 'update' : 'create',
+          id: state.editingId,
+          content,
+          photoData: state.photoData,
+          removePhoto: state.removePhoto
+        });
+        editorBackdrop.classList.remove('open');
+        showToast(state.editingId ? '수정 완료!' : '리본이 달렸어!');
+        await loadEntries();
+      } catch (err) {
+        showToast('저장 실패: ' + err.message);
       }
     });
 
@@ -611,17 +604,16 @@
       openEditor(target);
     });
 
-    document.getElementById('deleteBtn').addEventListener('click', () => {
+    document.getElementById('deleteBtn').addEventListener('click', async () => {
       if (!state.activeItem) return;
-      const id = state.activeItem.id;
-      google.script.run
-        .withSuccessHandler(() => {
-          detailBackdrop.classList.remove('open');
-          showToast('삭제 완료!');
-          loadEntries();
-        })
-        .withFailureHandler(err => showToast('삭제 실패: ' + err.message))
-        .deleteEntry(id);
+      try {
+        await apiPost({ action: 'delete', id: state.activeItem.id });
+        detailBackdrop.classList.remove('open');
+        showToast('삭제 완료!');
+        await loadEntries();
+      } catch (err) {
+        showToast('삭제 실패: ' + err.message);
+      }
     });
 
     spawnSparkles();
