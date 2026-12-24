@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>재궁뿡둥</title>
+  <style>
+    :root {
+      --pink: #fdddf2;
+      --white: #ffffff;
+      --taupe: #a89b8e;
+      --brown: #897a6b;
+      --ink: #5a4e44;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: "Pretendard", "Apple SD Gothic Neo", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 12%, rgba(255, 255, 255, 0.92), transparent 42%),
+        radial-gradient(circle at 85% 20%, rgba(168, 155, 142, 0.25), transparent 45%),
+        linear-gradient(165deg, var(--pink) 0%, #fff7fc 52%, #f4ebe4 100%);
+      overflow-x: hidden;
+      padding: 36px 20px 80px;
+    }
+
+    .float-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .sparkle {
+      position: absolute;
+      border-radius: 999px;
+      background: var(--white);
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.95);
+      animation: drift 7s ease-in-out infinite;
+    }
+
+    @keyframes drift {
+      0%, 100% { transform: translateY(0) scale(0.85); opacity: 0.45; }
+      50% { transform: translateY(-22px) scale(1.25); opacity: 1; }
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 34px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: var(--white);
+      border: 1.5px solid var(--taupe);
+      color: var(--brown);
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(137, 122, 107, 0.14);
+      animation: pulseBadge 3s ease-in-out infinite;
+    }
+
+    @keyframes pulseBadge {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+
+    h1 {
+      margin-top: 14px;
+      font-size: clamp(2.4rem, 6vw, 3.8rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: var(--brown);
+      text-shadow: 0 4px 0 var(--white), 0 12px 26px rgba(137, 122, 107, 0.25);
+    }
+
+    .actions {
+      margin-top: 22px;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-main {
+      border: none;
+      cursor: pointer;
+      padding: 15px 34px;
+      border-radius: 999px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--white);
+      background: linear-gradient(135deg, var(--brown), var(--taupe));
+      box-shadow: 0 12px 24px rgba(137, 122, 107, 0.34), inset 0 2px 0 rgba(255, 255, 255, 0.45);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-main:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 16px 30px rgba(137, 122, 107, 0.42);
+    }
+
+    .btn-sub {
+      border: 1.5px solid var(--taupe);
+      background: var(--white);
+      color: var(--brown);
+      cursor: pointer;
+      padding: 14px 20px;
+      border-radius: 999px;
+      font-weight: 700;
+      transition: transform 0.2s ease;
+    }
+
+    .btn-sub:hover { transform: translateY(-2px); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 20px;
+    }
+
+    .ribbon-card {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 28px;
+      background: linear-gradient(160deg, var(--white) 0%, var(--pink) 100%);
+      border: 2px solid var(--taupe);
+      box-shadow: 0 14px 28px rgba(137, 122, 107, 0.18);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease;
+      animation: cardEnter 0.45s ease both;
+    }
+
+    @keyframes cardEnter {
+      from { opacity: 0; transform: translateY(16px) scale(0.94); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .ribbon-card::before {
+      content: "";
+      position: absolute;
+      inset: -60% -60%;
+      background: linear-gradient(45deg, transparent 42%, rgba(255, 255, 255, 0.65) 50%, transparent 58%);
+      transform: translateX(-60%);
+      animation: sheen 4.8s ease-in-out infinite;
+    }
+
+    @keyframes sheen {
+      0%, 70% { transform: translateX(-60%); }
+      100% { transform: translateX(60%); }
+    }
+
+    .ribbon-card:hover {
+      transform: translateY(-8px) rotate(-2deg) scale(1.03);
+      box-shadow: 0 22px 36px rgba(137, 122, 107, 0.28);
+    }
+
+    .ribbon-icon {
+      position: relative;
+      z-index: 1;
+      font-size: 3.6rem;
+      filter: drop-shadow(0 8px 12px rgba(137, 122, 107, 0.25));
+      animation: wiggle 3.4s ease-in-out infinite;
+    }
+
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(-6deg) scale(1); }
+      50% { transform: rotate(7deg) scale(1.08); }
+    }
+
+    .ribbon-tag {
+      position: relative;
+      z-index: 1;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--brown);
+      background: var(--white);
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--taupe);
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 64px 20px;
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 2px dashed var(--taupe);
+      color: var(--brown);
+      font-weight: 700;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(137, 122, 107, 0.42);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 20;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      border-radius: 28px;
+      background: var(--white);
+      border: 2px solid var(--taupe);
+      box-shadow: 0 24px 60px rgba(90, 78, 68, 0.28);
+      padding: 26px;
+      animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.9) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal h2 {
+      font-size: 1.35rem;
+      color: var(--brown);
+      margin-bottom: 16px;
+    }
+
+    textarea, input[type="file"] {
+      width: 100%;
+      border-radius: 18px;
+      border: 1.5px solid var(--taupe);
+      background: #fff9fd;
+      padding: 14px;
+      font-family: inherit;
+      font-size: 1rem;
+      color: var(--ink);
+    }
+
+    textarea { min-height: 130px; resize: vertical; margin-bottom: 12px; }
+
+    .preview-box {
+      margin-top: 12px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1.5px solid var(--taupe);
+      background: var(--pink);
+      display: none;
+    }
+
+    .preview-box img, .detail-img {
+      width: 100%;
+      max-height: 320px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .detail-text {
+      white-space: pre-wrap;
+      line-height: 1.7;
+      background: #fff9fd;
+      border: 1.5px solid var(--pink);
+      border-radius: 18px;
+      padding: 16px;
+      margin-top: 14px;
+      font-size: 1rem;
+    }
+
+    .detail-date {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--taupe);
+      text-align: right;
+    }
+
+    .modal-footer {
+      margin-top: 18px;
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .btn-save {
+      border: none;
+      cursor: pointer;
+      padding: 11px 22px;
+      border-radius: 999px;
+      font-weight: 800;
+      color: var(--white);
+      background: var(--brown);
+    }
+
+    .btn-ghost {
+      border: 1.5px solid var(--taupe);
+      cursor: pointer;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      color: var(--brown);
+      background: var(--white);
+    }
+
+    .btn-del {
+      border: none;
+      cursor: pointer;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      color: var(--white);
+      background: var(--taupe);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--brown);
+      color: var(--white);
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-weight: 700;
+      opacity: 0;
+      transition: all 0.25s ease;
+      z-index: 40;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="float-layer" id="floatLayer"></div>
+
+  <div class="wrap">
+    <header>
+      <div class="badge">🎀 PPYONG ARCHIVE</div>
+      <h1>재궁뿡둥</h1>
+      <div class="actions">
+        <button class="btn-main" id="openCreateBtn">뿡야뿡야</button>
+        <button class="btn-sub" id="reloadBtn">새로고침</button>
+      </div>
+    </header>
+
+    <main class="grid" id="grid">
+      <div class="empty">불러오는 중...</div>
+    </main>
+  </div>
+
+  <!-- 작성/수정 모달 -->
+  <div class="modal-backdrop" id="editorBackdrop">
+    <div class="modal">
+      <h2 id="editorTitle">뿡야뿡야</h2>
+      <textarea id="contentInput" placeholder="글을 남기거나 아래에서 사진을 골라줘"></textarea>
+      <input type="file" id="photoInput" accept="image/*" />
+      <div class="preview-box" id="previewBox">
+        <img id="previewImg" alt="미리보기" />
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" id="removePhotoBtn" type="button" style="display:none;">사진 빼기</button>
+        <button class="btn-ghost" id="cancelEditBtn" type="button">닫기</button>
+        <button class="btn-save" id="saveBtn" type="button">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 상세 보기 모달 -->
+  <div class="modal-backdrop" id="detailBackdrop">
+    <div class="modal">
+      <h2>🎀 재궁뿡둥</h2>
+      <div class="preview-box" id="detailImgWrap">
+        <img class="detail-img" id="detailImg" alt="업로드 사진" />
+      </div>
+      <div class="detail-text" id="detailText"></div>
+      <div class="detail-date" id="detailDate"></div>
+      <div class="modal-footer">
+        <button class="btn-del" id="deleteBtn" type="button">삭제</button>
+        <button class="btn-ghost" id="editBtn" type="button">수정</button>
+        <button class="btn-save" id="closeDetailBtn" type="button">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const state = {
+      items: [],
+      editingId: null,
+      activeItem: null,
+      photoUrl: '',
+      photoData: '',
+      removePhoto: false
+    };
+
+    const grid = document.getElementById('grid');
+    const editorBackdrop = document.getElementById('editorBackdrop');
+    const detailBackdrop = document.getElementById('detailBackdrop');
+    const contentInput = document.getElementById('contentInput');
+    const photoInput = document.getElementById('photoInput');
+    const previewBox = document.getElementById('previewBox');
+    const previewImg = document.getElementById('previewImg');
+    const removePhotoBtn = document.getElementById('removePhotoBtn');
+
+    function spawnSparkles() {
+      const layer = document.getElementById('floatLayer');
+      for (let i = 0; i < 18; i++) {
+        const el = document.createElement('span');
+        el.className = 'sparkle';
+        const size = 6 + Math.random() * 10;
+        el.style.width = size + 'px';
+        el.style.height = size + 'px';
+        el.style.left = Math.random() * 100 + '%';
+        el.style.top = Math.random() * 100 + '%';
+        el.style.animationDelay = (Math.random() * 6) + 's';
+        el.style.animationDuration = (5 + Math.random() * 5) + 's';
+        layer.appendChild(el);
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function renderGrid() {
+      if (!state.items.length) {
+        grid.innerHTML = '<div class="empty">아직 올라온 기록이 없어. [뿡야뿡야]를 눌러 첫 리본을 달아봐.</div>';
+        return;
+      }
+
+      grid.innerHTML = '';
+      state.items.forEach((item, idx) => {
+        const hasPhoto = Boolean(item.photoUrl || item.photoData);
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'ribbon-card';
+        card.style.animationDelay = Math.min(idx * 0.04, 0.4) + 's';
+        card.innerHTML = `
+          <span class="ribbon-icon">🎀</span>
+          <span class="ribbon-tag">${hasPhoto ? '사진 + 글' : '쪽지'}</span>
+        `;
+        card.addEventListener('click', () => openDetail(item));
+        grid.appendChild(card);
+      });
+    }
+
+    function loadEntries() {
+      google.script.run
+        .withSuccessHandler(rows => {
+          state.items = Array.isArray(rows) ? rows : [];
+          renderGrid();
+        })
+        .withFailureHandler(err => {
+          grid.innerHTML = '<div class="empty">불러오기 실패: ' + err.message + '</div>';
+        })
+        .getEntries();
+    }
+
+    function compressImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxSide = 900;
+            let { width, height } = img;
+            if (Math.max(width, height) > maxSide) {
+              if (width > height) {
+                height = Math.round((height * maxSide) / width);
+                width = maxSide;
+              } else {
+                width = Math.round((width * maxSide) / height);
+                height = maxSide;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', 0.72));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function openEditor(item = null) {
+      const existingPhoto = item ? (item.photoUrl || item.photoData || '') : '';
+      state.editingId = item ? item.id : null;
+      state.photoUrl = existingPhoto;
+      state.photoData = '';
+      state.removePhoto = false;
+      photoInput.value = '';
+      contentInput.value = item ? (item.content || '') : '';
+      document.getElementById('editorTitle').textContent = item ? '수정하기' : '뿡야뿡야';
+
+      if (existingPhoto) {
+        previewImg.src = existingPhoto;
+        previewBox.style.display = 'block';
+        removePhotoBtn.style.display = 'inline-block';
+      } else {
+        previewBox.style.display = 'none';
+        removePhotoBtn.style.display = 'none';
+      }
+      editorBackdrop.classList.add('open');
+    }
+
+    function openDetail(item) {
+      state.activeItem = item;
+      const wrap = document.getElementById('detailImgWrap');
+      const img = document.getElementById('detailImg');
+      const imgSrc = item.photoUrl || item.photoData || '';
+      if (imgSrc) {
+        img.src = imgSrc;
+        wrap.style.display = 'block';
+      } else {
+        wrap.style.display = 'none';
+      }
+      document.getElementById('detailText').textContent = item.content || '(사진만 올라온 기록)';
+      document.getElementById('detailDate').textContent = item.createdAt || '';
+      detailBackdrop.classList.add('open');
+    }
+
+    photoInput.addEventListener('change', async e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      state.photoData = await compressImage(file);
+      state.photoUrl = state.photoData;
+      state.removePhoto = false;
+      previewImg.src = state.photoData;
+      previewBox.style.display = 'block';
+      removePhotoBtn.style.display = 'inline-block';
+    });
+
+    removePhotoBtn.addEventListener('click', () => {
+      state.photoUrl = '';
+      state.photoData = '';
+      state.removePhoto = true;
+      photoInput.value = '';
+      previewBox.style.display = 'none';
+      removePhotoBtn.style.display = 'none';
+    });
+
+    document.getElementById('openCreateBtn').addEventListener('click', () => openEditor(null));
+    document.getElementById('reloadBtn').addEventListener('click', loadEntries);
+    document.getElementById('cancelEditBtn').addEventListener('click', () => editorBackdrop.classList.remove('open'));
+    document.getElementById('closeDetailBtn').addEventListener('click', () => detailBackdrop.classList.remove('open'));
+
+    document.getElementById('saveBtn').addEventListener('click', () => {
+      const content = contentInput.value.trim();
+      const hasAnyPhoto = Boolean(state.photoData || (state.photoUrl && !state.removePhoto));
+      if (!content && !hasAnyPhoto) {
+        showToast('사진이나 글 중 하나는 넣어줘.');
+        return;
+      }
+
+      const payload = {
+        id: state.editingId,
+        content,
+        photoData: state.photoData,
+        removePhoto: state.removePhoto
+      };
+
+      const runner = google.script.run
+        .withSuccessHandler(() => {
+          editorBackdrop.classList.remove('open');
+          showToast(state.editingId ? '수정 완료!' : '리본이 달렸어!');
+          loadEntries();
+        })
+        .withFailureHandler(err => showToast('저장 실패: ' + err.message));
+
+      if (state.editingId) {
+        runner.updateEntry(payload);
+      } else {
+        runner.createEntry(payload);
+      }
+    });
+
+    document.getElementById('editBtn').addEventListener('click', () => {
+      if (!state.activeItem) return;
+      const target = state.activeItem;
+      detailBackdrop.classList.remove('open');
+      openEditor(target);
+    });
+
+    document.getElementById('deleteBtn').addEventListener('click', () => {
+      if (!state.activeItem) return;
+      const id = state.activeItem.id;
+      google.script.run
+        .withSuccessHandler(() => {
+          detailBackdrop.classList.remove('open');
+          showToast('삭제 완료!');
+          loadEntries();
+        })
+        .withFailureHandler(err => showToast('삭제 실패: ' + err.message))
+        .deleteEntry(id);
+    });
+
+    spawnSparkles();
+    loadEntries();
+  </script>
+</body>
+</html>
